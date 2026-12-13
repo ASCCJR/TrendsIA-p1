@@ -22,7 +22,7 @@ A partir da raiz do repositório, com o `.env` configurado para o modelo
 `gemini-4-hydrogen` e o nível de raciocínio `low`.
 
 ```bash
-uv run --env-file .env python p1/executar_prompt.py p1/prompts/v1.txt \
+uv run --env-file .env python executar_prompt.py prompts/v1.txt \
   'Preciso de informações para fazer minha matrícula como aluno novo.'
 ```
 

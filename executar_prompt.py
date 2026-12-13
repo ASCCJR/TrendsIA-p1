@@ -40,7 +40,7 @@ def main() -> int:
     modelo = os.environ.get("GEMINI_MODEL", "gemini-4-hydrogen").strip()
     raciocinio = os.environ.get("GEMINI_THINKING_LEVEL", "low").strip()
     if not chave:
-        parser.error("preencha GEMINI_API_KEY no .env da raiz do TrendsIA")
+        parser.error("preencha GEMINI_API_KEY no .env da raiz do repositório")
     if not modelo or not raciocinio:
         parser.error("informe o modelo e o nível de raciocínio")
     if not args.mensagem.strip():

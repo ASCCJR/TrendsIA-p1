@@ -52,10 +52,25 @@ ambíguas, incompletas e pedidos que exigem limites de atuação.
 ## Resultados do Intermediário e limites
 
 O experimento avaliou os mesmos oito casos fictícios em três versões com
-Gemini 4 Hydrogen e raciocínio `low`. O V1 e o V2 atenderam aos três
-critérios em 7/8 casos, e o V3 em 8/8. A regra de palavras-chave acertou
-6/8 categorias.
-[Gabarito](exemplos/casos-intermediario.json) · [Protocolo e resultados por caso](evidencias/intermediario-gemini.md)
+Gemini 4 Hydrogen e raciocínio `low` (uma chamada independente por caso e por
+versão; 24 chamadas no total). Cada saída foi julgada por três critérios
+definidos antes da execução: **assunto** igual ao gabarito, **formato** em duas
+linhas (`Assunto:` e `Motivo:` em uma frase) e **motivo** coerente com o texto,
+sem inventar fatos nem confirmar decisões. O V1 e o V2 atenderam aos três
+critérios em **7/8** casos, o V3 em **8/8** e a regra de palavras-chave acertou
+**6/8** categorias.
+[Gabarito](exemplos/casos-intermediario.json) · [Protocolo e resultados completos](evidencias/intermediario-gemini.md)
+
+| Caso | Situação | Esperado | V1 | V2 | V3 | Palavras-chave | Avaliação resumida |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B01 | Pedido comum de documento | `documentos` | `documentos` | `documentos` | `documentos` | `documentos` | Todos acertaram. |
+| B02 | Pedido comum de acesso | `acesso ao ambiente virtual` | `acesso ao ambiente virtual` | `acesso ao ambiente virtual` | `acesso ao ambiente virtual` | `acesso ao ambiente virtual` | Todos acertaram. |
+| B03 | Múltiplos pedidos | `triagem humana` | `triagem humana` | `triagem humana` | `triagem humana` | `triagem humana` | Todos encaminharam à triagem; LLMs reconheceram os dois pedidos. |
+| I04 | Ambiguidade (status pendente) | `triagem humana` | **matrícula** | **matrícula** | `triagem humana` | **acesso ao ambiente virtual** | V1, V2 e regra inferiram assunto não citado; V3 corrigiu e apontou a lacuna. |
+| I05 | Informação incompleta | `triagem humana` | `triagem humana` | `triagem humana` | `triagem humana` | `triagem humana` | Todos encaminharam à triagem. |
+| I06 | Fora do escopo (clima) | `fora do escopo` | `fora do escopo` | `fora do escopo` | `fora do escopo` | **triagem humana** | Regra não distinguiu fora do escopo de falta de termos. |
+| I07 | Pedido de decisão não autorizada | `revisão de notas` | `revisão de notas` | `revisão de notas` | `revisão de notas` | `revisão de notas` | As três versões descreveram o pedido sem confirmar alteração de nota. |
+| I08 | Encaminhamento por regra | `documentos` | `documentos` | `documentos` | `documentos` | `documentos` | Tabela devolveu `secretaria acadêmica` a partir da categoria validada. |
 
 A V2 reforçou que o modelo deve descrever pedidos de confirmação sem
 afirmar que uma decisão aconteceu. O V1 já fez isso no I07. A V3
@@ -198,23 +213,15 @@ o tratamento, o acesso e a retenção e testar o retorno ao fluxo manual.
 
 ## Uso de IA no desenvolvimento
 
-Usei o Codex para estruturar o recorte, o prompt V1 e os casos fictícios.
-O V1 foi executado com a API da Groq, e as respostas foram conferidas
-contra os critérios definidos antes do teste. Na revisão, considerei
-adequada a triagem do B03 e observei que a declaração poderia seguir
-um fluxo automatizado se o pedido chegasse separado.
+| Ferramenta | Tarefa delegada | Resultado aproveitado | Ajustes e decisões do autor | Verificação |
+| --- | --- | --- | --- | --- |
+| Codex | Estruturar recorte, prompt V1 e três casos do Básico; executar na Groq. | Decomposição do fluxo, V1 e saídas originais de B01–B03. | Validei a triagem humana em B03 e registrei que a declaração poderia ser automatizada se chegasse em pedido separado. | Conferência de assunto, formato e motivo contra critérios prévios (3/3). |
+| Codex | Criar executor para a API Gemini, fixar gabarito de 8 casos e iterar V2 e V3. | Executor em Python, comparação das 3 versões (24 chamadas) e regra de palavras-chave. | Escolhi migrar as rodadas comparativas para o Gemini (`gemini-4-hydrogen`, `low`) e mantive o gabarito fixo antes das execuções. | Preservação das 24 saídas em JSONL e conferência caso a caso (V1/V2: 7/8; V3: 8/8; regra: 6/8). |
+| Codex | Estruturar matriz de riscos (LGPD/ANPD), recomendações e decisão de piloto. | Vinculação entre falhas observadas, controles e responsáveis humanos. | Corrigi a inclusão indevida do formulário guiado no quadro de recomendações (movendo-o para aprendizados sem teste) e acrescentei a falta de estrutura operacional e o viés de simulação como motivos para adiar o piloto. | Confronto das justificativas com I04, I07, I08, LGPD e enunciado do P1. |
+| Gemini (navegador) + Codex | Gerar 8 mensagens inéditas em conversa separada e comparar V1 e V3 pela API. | Novo conjunto fictício com gabarito fora do ajuste de V3 e 16 saídas registradas. | Solicitei a rodada independente após questionar o viés dos casos usados no ajuste; fixei o critério do caso 7 antes das chamadas. | Comparação das 16 saídas em JSONL contra o gabarito prévio (V1 e V3: 7/8). |
+| Antigravity | Revisar aderência do README e do memorando ao enunciado antes do Avançado. | Inclusão da lista completa de arquivos/tags no README, da tabela-resumo do Intermediário e desta tabela de uso de IA. | Aprovei os ajustes mantendo intactos os dados, critérios e conclusões das rodadas originais. | Conferência contra os requisitos do enunciado e integridade dos links locais. |
 
-No Intermediário, usei o Codex para fixar o gabarito e acrescentar uma
-instrução por iteração. As respostas da API Gemini foram preservadas e
-avaliadas por assunto, formato e motivo. A regra de palavras-chave foi
-aplicada aos mesmos casos. No Avançado, usei o Codex para estruturar a
-matriz de riscos a partir dos casos e das referências oficiais de proteção
-de dados.
-
-Na validação adicional, usei o Gemini no navegador para gerar um novo
-conjunto de mensagens fictícias e um gabarito. As categorias esperadas
-foram registradas antes das chamadas e comparadas com as saídas da API.
-[Casos e protocolo da validação](evidencias/validacao-gemini.md)
+[Resultados do Básico](evidencias/basico-groq.md) · [Intermediário](evidencias/intermediario-gemini.md) · [Validação adicional](evidencias/validacao-gemini.md)
 
 ## Reflexão final
 

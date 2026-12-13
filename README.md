@@ -1,45 +1,91 @@
 # P1 — análise de viabilidade no atendimento estudantil
 
 O projeto avalia onde um LLM pode ajudar no atendimento de uma instituição
-de ensino digital. O experimento classifica o assunto de mensagens fictícias.
+de ensino digital, onde uma alternativa simples é suficiente e o que deve
+permanecer sob responsabilidade humana. O experimento classifica o assunto de
+mensagens fictícias e compara versões de prompt com uma regra de palavras-chave
+e uma tabela determinística de encaminhamento.
+
+Projeto individual da Capacitação em Agentes de IA — TrendsIA, do Núcleo
+Softex Campinas.
 
 ## Análise e evidências
 
-- Memorando com a análise das funcionalidades, os riscos, os controles
-  propostos e a recomendação sobre piloto. [Memorando técnico](MEMORANDO_TECNICO.md)
-- [Casos e critérios do Básico](exemplos/casos-basico.md) e [resultados da Groq](evidencias/basico-groq.md),
-  com as três saídas originais.
-- [Prompt V1](prompts/v1.txt), usado na rodada inicial e no teste de
-  integração com a API Gemini.
+- [Memorando técnico](MEMORANDO_TECNICO.md) — resumo executivo, decomposição do
+  atendimento, funcionalidades aprofundadas, resumo dos experimentos, riscos e
+  controles, recomendações, decisão sobre piloto, uso de IA e reflexão final.
+- [Casos e critérios do Básico](exemplos/casos-basico.md) e
+  [resultados na Groq](evidencias/basico-groq.md) (B01–B03, saídas integrais).
+- [Primeira execução com Gemini](evidencias/primeira-execucao-gemini.md) —
+  verificação inicial da integração pela API Gemini.
+- [Comparação do Intermediário](evidencias/intermediario-gemini.md) — protocolo,
+  três versões de prompt (24 chamadas no Gemini), alternativa de palavras-chave
+  e tabela de encaminhamento no I08.
+- [Validação adicional](evidencias/validacao-gemini.md) — 16 chamadas comparando
+  V1 e V3 em oito mensagens inéditas geradas em conversa separada.
 
-## Executar um prompt
+## Estrutura dos arquivos
 
-Execute os comandos a partir da raiz do `TrendsIA`. Use Python 3.12 ou posterior
-e `uv` para carregar o `.env`. O script usa a biblioteca padrão do Python.
+- `MEMORANDO_TECNICO.md`: documento principal com análise, evidências e decisão.
+- `executar_prompt.py`: executor em Python (biblioteca padrão) para chamadas
+  independentes à API Gemini.
+- `.env.example`: modelo de variáveis de ambiente para a API Gemini.
+- `prompts/`: versões iterativas do prompt de classificação
+  ([`v1.txt`](prompts/v1.txt), [`v2.txt`](prompts/v2.txt) e
+  [`v3.txt`](prompts/v3.txt)).
+- `exemplos/`: conjuntos fictícios e gabaritos fixados antes da execução
+  ([`casos-basico.md`](exemplos/casos-basico.md),
+  [`casos-intermediario.json`](exemplos/casos-intermediario.json) e
+  [`casos-validacao.json`](exemplos/casos-validacao.json)).
+- `evidencias/`: protocolos, tabelas e registros integrais das saídas
+  ([`basico-groq.md`](evidencias/basico-groq.md),
+  [`primeira-execucao-gemini.md`](evidencias/primeira-execucao-gemini.md),
+  [`intermediario-gemini.md`](evidencias/intermediario-gemini.md),
+  [`intermediario-gemini.jsonl`](evidencias/intermediario-gemini.jsonl),
+  [`validacao-gemini.md`](evidencias/validacao-gemini.md) e
+  [`validacao-gemini.jsonl`](evidencias/validacao-gemini.jsonl)).
 
-1. Preencha `GEMINI_API_KEY` no `.env` da raiz, com a chave do seu projeto
-   no Google AI Studio. Se ainda precisar criar o arquivo, copie o
-   [`.env.example` da raiz](../.env.example). [Chaves da API Gemini](https://aistudio.google.com/docs/api-key)
-2. Ajuste `GEMINI_MODEL` e `GEMINI_THINKING_LEVEL` se quiser outra configuração.
-   O exemplo usa Gemini 4 Hydrogen com raciocínio `low`.
-3. Rode o comando com um arquivo de prompt e uma mensagem fictícia.
+## Ferramentas e reprodução
+
+- **Ferramentas utilizadas:** API da Groq (`openai/gpt-oss-120b`) no Básico;
+  API do Google Gemini (`gemini-4-hydrogen`, raciocínio `low`) na integração,
+  no Intermediário e na validação adicional; Python 3.12+ (biblioteca padrão) e
+  `uv` para execução local com `.env`.
+
+Execute os comandos a partir da raiz do repositório:
+
+1. Copie [`.env.example`](.env.example) para `.env` na raiz e preencha
+   `GEMINI_API_KEY` com sua chave do
+   [Google AI Studio](https://aistudio.google.com/docs/api-key).
+2. Ajuste `GEMINI_MODEL` e `GEMINI_THINKING_LEVEL` se desejar outra
+   configuração (o experimento usa `gemini-4-hydrogen` e `low`).
+3. Execute um prompt com uma mensagem fictícia:
+
+Windows (PowerShell):
+
+```powershell
+uv run --env-file .env python executar_prompt.py prompts/v3.txt `
+  "Meu status aparece como pendente no portal. Isso pode me impedir de começar as aulas?"
+```
+
+Linux / WSL / Git Bash:
 
 ```bash
-uv run --env-file .env python p1/executar_prompt.py p1/prompts/v1.txt \
-  'Preciso de informações para fazer minha matrícula como aluno novo.'
+uv run --env-file .env python executar_prompt.py prompts/v3.txt \
+  'Meu status aparece como pendente no portal. Isso pode me impedir de começar as aulas?'
 ```
 
 O script substitui `{{mensagem}}` pelo texto do caso e envia uma solicitação
 independente. O terminal mostra a configuração em `stderr` e a resposta do
 modelo em `stdout`, que pode ser redirecionada para um arquivo.
 
-A [primeira execução com Gemini](evidencias/primeira-execucao-gemini.md) registra
-o caso fictício, os critérios e a resposta observada.
+## Marcos (tags) e vídeo
 
-A [comparação do Intermediário](evidencias/intermediario-gemini.md) apresenta
-três versões do prompt sobre oito casos e a alternativa de palavras-chave.
+- [`p1-basico`](https://github.com/ASCCJR/TrendsIA-p1/tree/p1-basico) — análise
+  inicial, critérios e três testes na Groq com V1.
+- [`p1-intermediario`](https://github.com/ASCCJR/TrendsIA-p1/tree/p1-intermediario) —
+  oito casos, três versões de prompt no Gemini e comparação com alternativa sem IA.
+- **Avançado (`p1-avancado`) e vídeo de demonstração:** em fechamento; todas as
+  marcações ficam disponíveis em [tags do projeto](https://github.com/ASCCJR/TrendsIA-p1/tags).
 
-A [validação adicional](evidencias/validacao-gemini.md) compara V1 e V3 em
-oito mensagens geradas em uma conversa separada.
-
-**Autor** Antonio Sergio Castro de Carvalho Junior.
+**Autor:** Antonio Sergio Castro de Carvalho Junior.

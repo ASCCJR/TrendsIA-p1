@@ -121,7 +121,7 @@ mensagem do caso desejado. A configuração abaixo reproduz a do experimento.
 
 ```bash
 GEMINI_MODEL=gemini-4-hydrogen GEMINI_THINKING_LEVEL=low \
-uv run --env-file .env python -B p1/executar_prompt.py p1/prompts/v3.txt \
+uv run --env-file .env python -B executar_prompt.py prompts/v3.txt \
   'Meu status aparece como pendente no portal. Isso pode me impedir de começar as aulas?'
 ```
 
